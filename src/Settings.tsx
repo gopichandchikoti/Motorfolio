@@ -5,7 +5,7 @@ import { Download, LockKeyhole, Upload } from 'lucide-react';
 import { initialState, parseState, validateEntry, type State } from './domain';
 import { Field, Modal } from './ui';
 import { download, errorText } from './storage';
-import { decryptBackup, encryptBackup, exportCsv, importCsv } from './transfer';
+import { decryptBackup, encryptBackup, exportCsv, importCsv, maxBackupBytes, mergeCsv } from './transfer';
 import { convertVehicleUnits } from './units';
 
 export async function syncNotifications(state: State) {
@@ -25,8 +25,10 @@ export async function syncNotifications(state: State) {
   ];
   const notifications = reminders
     .map((item, index) => {
-      const at = new Date(`${item.date}T09:00:00`);
-      at.setDate(at.getDate() - item.leadDays);
+      const due = new Date(`${item.date}T09:00:00`);
+      const early = new Date(due);
+      early.setDate(due.getDate() - item.leadDays);
+      const at = early.getTime() > Date.now() ? early : due; // added inside the lead time: still notify on the day
       return {
         id: index + 1,
         title: 'A little care, up ahead',
@@ -86,14 +88,14 @@ export function Settings({
   };
   const importFile = async () => {
     if (!file) throw new Error('Choose a backup or CSV file first.');
-    if (file.size > 50_000_000) throw new Error('Backup is too large. Maximum size is 50 MB.');
+    if (file.size > maxBackupBytes) throw new Error('Backup is too large. Maximum size is 400 MB.');
     const text = await file.text();
     if (file.name.toLowerCase().endsWith('.csv')) {
       const entries = importCsv(
         text,
         state.vehicles.map((v) => v.id),
       );
-      const merged = [...state.entries.filter((e) => !entries.some((item) => item.id === e.id)), ...entries];
+      const merged = mergeCsv(state.entries, entries);
       for (const entry of entries) {
         const vehicle = state.vehicles.find((v) => v.id === entry.vehicleId);
         if (!vehicle) throw new Error('Vehicle is missing.');
@@ -102,7 +104,7 @@ export function Settings({
       }
       confirm(
         'Import activity records?',
-        `${entries.length} records will be added or updated by ID. CSV does not include receipt files.`,
+        `${entries.length} records will be added or updated by ID. Receipts already attached stay attached.`,
         () => save({ ...state, entries: merged }),
       );
     } else {

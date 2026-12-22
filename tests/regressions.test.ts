@@ -47,9 +47,8 @@ describe('odometer correction boundaries and distance preferences', () => {
     ];
     expect(odometer(vehicle, records)).toBe(100);
     expect(validateEntry(entry({ id: 'c', odometer: 150 }), records, vehicle)).toBeNull();
-    expect(efficiency([entry({ id: 'first', odometer: 100 }), entry({ id: 'last', odometer: 90 })], vehicle)).toEqual(
-      [],
-    );
+    const rollback = [entry({ id: 'first', odometer: 100 }), entry({ id: 'last', odometer: 90, date: '2026-07-23' })];
+    expect(efficiency(rollback, vehicle)).toEqual([]);
   });
   it('supports mileage-only schedules and rejects a schedule with neither limit', () => {
     const schedule = { ...state.schedules[0], dueDate: '', dueOdometer: 1000, leadDistance: 100 };

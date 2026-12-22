@@ -15,7 +15,7 @@ import {
   validateEntry,
   type Entry,
 } from '../src/domain';
-const demo = demoState();
+const demo = demoState('2026-11-01');
 const vehicle = demo.vehicles[0];
 const entry = (props: Partial<Entry> = {}): Entry => ({ ...demo.entries[0], ...props });
 describe('vehicle domain', () => {
@@ -59,7 +59,7 @@ describe('vehicle domain', () => {
     expect(validateEntry(entry({ type: 'trip', startOdometer: 99999 }), [], vehicle)).toMatch(/Trip/);
     expect(validateEntry(entry({ corrected: true }), [], vehicle)).toMatch(/Explain/);
     expect(validateEntry(entry({ corrected: true, correction: 'Replaced cluster' }), [], vehicle)).toBeNull();
-    expect(validateEntry(entry({ id: 'new', odometer: 2 }), [entry()], vehicle)).toMatch(/conflicts/);
+    expect(validateEntry(entry({ id: 'new', odometer: 2, date: today() }), [entry()], vehicle)).toMatch(/conflicts/);
     expect(validateEntry(entry({ id: 'new', odometer: 90000, date: '2025-01-01' }), [entry()], vehicle)).toMatch(
       /conflicts/,
     );

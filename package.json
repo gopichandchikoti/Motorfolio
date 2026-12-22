@@ -28,17 +28,17 @@
     "@types/papaparse": "5.3.16",
     "@types/react": "19.2.2",
     "@types/react-dom": "19.2.2",
-    "@vitest/coverage-v8": "5.1.0",
+    "@vitest/coverage-v8": "5.1.2",
     "axe-core": "4.14.0",
     "eslint": "9.39.0",
     "fake-indexeddb": "6.0.0",
-    "jsdom": "26.1.0",
+    "jsdom": "29.1.1",
     "playwright-core": "1.64.1",
     "prettier": "3.6.2",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.72.1",
-    "vite": "8.3.5",
-    "vitest": "5.1.0"
+    "typescript-eslint": "8.77.0",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
   },
   "type": "module",
   "dependencies": {
@@ -48,10 +48,15 @@
     "@fontsource-variable/dm-sans": "5.2.8",
     "@fontsource/instrument-serif": "5.3.0",
     "lucide-react": "0.468.0",
-    "papaparse": "5.5.3",
+    "papaparse": "5.7.2",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "zod": "4.6.7"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "@capacitor/cli": {
+      "tar": "8.1.12"
+    }
+  }
 }

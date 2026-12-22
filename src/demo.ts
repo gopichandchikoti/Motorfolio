@@ -1,14 +1,17 @@
-import { initialState, toLiters, type Entry, type State } from './domain';
+import { initialState, toLiters, today, type Entry, type State } from './domain';
 
-export function demoState(): State {
+/** Dates are relative to today, so the demo never looks overdue or abandoned. */
+export function demoState(now = today()): State {
+  const day = (offset: number) =>
+    new Date(Date.parse(`${now}T12:00:00Z`) + offset * 86400000).toISOString().slice(0, 10);
   const records: [string, number, number, number, boolean][] = [
-    ['2026-06-02', 38200, 12.2, 45.75, true],
-    ['2026-06-19', 38560, 11.8, 42.36, true],
-    ['2026-07-10', 38930, 12.0, 43.68, true],
-    ['2026-08-04', 39100, 5.2, 19.19, false],
-    ['2026-08-21', 39360, 8.3, 31.12, true],
-    ['2026-09-12', 39750, 12.1, 44.77, true],
-    ['2026-10-26', 40160, 12.4, 46.5, true],
+    [day(-152), 38200, 12.2, 45.75, true],
+    [day(-135), 38560, 11.8, 42.36, true],
+    [day(-114), 38930, 12.0, 43.68, true],
+    [day(-89), 39100, 5.2, 19.19, false],
+    [day(-72), 39360, 8.3, 31.12, true],
+    [day(-50), 39750, 12.1, 44.77, true],
+    [day(-6), 40160, 12.4, 46.5, true],
   ];
   const entries: Entry[] = records.map(([date, odo, gallons, cost, full], index) => ({
     id: `demo-fuel-${index}`,
@@ -31,7 +34,7 @@ export function demoState(): State {
     id: 'demo-service',
     vehicleId: 'demo-vehicle',
     type: 'service',
-    date: '2026-10-20',
+    date: day(-12),
     odometer: 40020,
     title: 'Oil & filter change',
     cost: 78.5,
@@ -48,7 +51,7 @@ export function demoState(): State {
     id: 'demo-tires',
     vehicleId: 'demo-vehicle',
     type: 'service',
-    date: '2026-09-20',
+    date: day(-42),
     odometer: 39830,
     title: 'Tire rotation & inspection',
     cost: 35,
@@ -94,7 +97,7 @@ export function demoState(): State {
         id: 'demo-schedule',
         vehicleId: 'demo-vehicle',
         title: 'Check tire pressure',
-        dueDate: '2026-11-12',
+        dueDate: day(11),
         dueOdometer: 40500,
         leadDays: 14,
         leadDistance: 500,
@@ -104,7 +107,7 @@ export function demoState(): State {
         id: 'demo-inspect',
         vehicleId: 'demo-vehicle',
         title: 'Annual inspection',
-        dueDate: '2026-12-01',
+        dueDate: day(30),
         dueOdometer: 0,
         leadDays: 14,
         leadDistance: 0,

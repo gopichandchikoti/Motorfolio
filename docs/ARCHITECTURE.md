@@ -323,7 +323,8 @@ flowchart TD
 
 - Completed activities cannot be future-dated. Fuel must be positive. Trip ending odometer must exceed its start.
 - A correction requires a reason and starts a new timeline segment. Ordinary readings must agree with surrounding readings in that segment.
-- Calendar-date ordering retains saved order on the same day. Editing preserves position; enter historical same-day corrections in their intended sequence.
+- Records are ordered by date, then by odometer, so one day's activities can be logged in any order. A day that holds a correction keeps the order it was entered in; enter same-day corrections in their intended sequence.
+- The current odometer never falls below the reading the vehicle was added with, unless a correction says so.
 - Current odometer uses the latest activity, or the baseline with no activity.
 - Ownership totals include entries in the reporting currency only. Cost per mile uses the recorded odometer span converted to miles, without purchase/depreciation assumptions. It is unavailable with insufficient distance or corrected history.
 - Monthly totals group actual entries by month/currency. Missing months are omitted. Fuel trends sample valid full-fill intervals, not timed telemetry.
@@ -393,7 +394,7 @@ flowchart TD
   Password --> Crypto[Fresh salt and nonce; encrypt full garage]
   CSV --> Output[Download or native share]
   Crypto --> Output
-  Choice -->|Import| Size[Selected file no larger than 50 MB]
+  Choice -->|Import| Size[Selected file no larger than 400 MB]
   Size --> Type{CSV or backup?}
   Type -->|CSV| ValidateCSV[Validate rows, vehicle links, activity history]
   ValidateCSV --> Merge[Propose activity merge by ID]
@@ -409,7 +410,7 @@ flowchart TD
 
 Web Crypto uses **PBKDF2-SHA256, 250,000 iterations**, to derive an **AES-256-GCM** key from a fresh 16-byte salt. Each backup uses a fresh 12-byte IV. Its envelope contains `format: motorfolio-aes256-v1`, base64 salt/IV, and encrypted data. Password/key never go to a service. Wrong passwords, corrupt envelopes, and invalid restored records reject without replacement. There is no password recovery.
 
-CSV requires matching vehicle IDs in the destination. Export one to inspect exact columns: canonical `liters`, boolean full/corrected flags, optional trip-start/receipt-name values, and activity metadata. Import validates rows/history, merges by ID, then validates the complete garage. Receipt bytes, vehicles, schedules, warranties, and preferences use a full backup.
+CSV requires matching vehicle IDs in the destination. Export one to inspect exact columns: canonical `liters`, boolean full/corrected flags, optional trip-start/receipt-name values, and activity metadata. Import validates rows/history, merges by ID, then validates the complete garage. Receipt bytes, vehicles, schedules, warranties, and preferences use a full backup. A record that a CSV updates keeps the receipt it already has. `TRUE`/`FALSE` as spreadsheets write them are accepted, the export's formula-escaping apostrophe is removed again, and a rejected file names the row and column.
 
 ### Distance conversion
 
@@ -503,8 +504,8 @@ Final application validation: **2026-11-05, America/Chicago**. Evidence files ar
 
 | Check | Observed result | Evidence/repeat command |
 |---|---|---|
-| Static and automated behavior | TypeScript/ESLint passed; **41 tests in 13 files** passed | `npm run check`; `qa/coverage-current.log` |
-| TypeScript coverage | **97.99% lines, 96.72% statements, 94.8% functions, 90.56% branches** | `npm run test:coverage`; `coverage/coverage-summary.json` |
+| Static and automated behavior | 2026-12-21: TypeScript/ESLint passed; **54 tests in 14 files** passed | `npm run check` |
+| TypeScript coverage | **98.09% lines, 96.77% statements, 95% functions, 90.49% branches** | `npm run test:coverage`; `coverage/coverage-summary.json` |
 | Critical pure rules | Domain/warranty modules reached 100% in all four measured metrics | Coverage evidence, not proof of all possible correctness |
 | Chrome | **16 checks passed**, zero uncaught page errors | `npm run test:browser`; `qa/browser-check.json`, `qa/ownership-check.json` |
 | Accessibility | Zero automated violations on all eight screens in both themes | `qa/accessibility-all-screens.json` |
@@ -608,10 +609,10 @@ For web rollback, restore a compatible build and restart its owned server. Servi
 | Accessibility | Automated scans/emulator scale checks are scoped evidence, not complete WCAG certification or manual screen-reader/zoom assessment. |
 | Notifications | Approximate Android delivery; past lead instants remain in-app. Mileage needs manual updates. No exact alarm, driving monitor, browser background date scheduler. |
 | Metrics | US MPG; no FX/depreciation/purchase-cost inference or telemetry. Same-day historical corrections need intended entry order. |
-| Storage | Snapshot attachments suit personal logs, not large libraries. Per-file cap 3 MB; restore cap 50 MB. Verify backup size/restore before deleting originals. |
+| Storage | Snapshot attachments suit personal logs, not large libraries. Per-file cap 3 MB; backup and restore cap 400 MB. Verify backup size/restore before deleting originals. |
 | Deletion | Shared/downloaded files and OS cache copies are not secure-erased by deleting records. |
 | Platforms/release | React/Capacitor differs from suggested React Native. No iOS/Play Store delivery. Release APK needs production signing. |
-| Tool security | Recorded audit: seven moderate dev-only TypeScript ESLint/minimatch findings; zero production vulnerabilities, no high/critical findings. |
+| Tool security | 2026-12-21: zero production findings. One development finding remains: `plist` (high) in the Capacitor CLI, used only for iOS projects, which this app does not have. `tar` is overridden to 8.1.12 until the CLI adopts it. |
 | External checks | Hosted CI, SonarQube, penetration testing, complete transitive-license audit, visual-regression baselines not executed. |
 
 These limits are separate from completed implementation and local verification. A build/emulator pass does not establish physical-device or public-distribution acceptance.

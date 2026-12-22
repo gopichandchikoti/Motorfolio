@@ -134,8 +134,13 @@ export function upsert<T extends { id: string }>(records: T[], record: T): T[] {
     : [...records, record];
 }
 
+/** By day, then by odometer: a day's records may be logged in any order. A correction keeps its day as entered. */
 function timeline(entries: Entry[], vehicleId: string): Entry[] {
-  return entries.filter((entry) => entry.vehicleId === vehicleId).sort((a, b) => a.date.localeCompare(b.date));
+  const records = entries.filter((entry) => entry.vehicleId === vehicleId);
+  const corrected = new Set(records.filter((entry) => entry.corrected).map((entry) => entry.date));
+  return records.sort(
+    (a, b) => a.date.localeCompare(b.date) || (corrected.has(a.date) ? 0 : a.odometer - b.odometer),
+  );
 }
 
 export interface Efficiency {
@@ -170,8 +175,10 @@ export function efficiency(entries: Entry[], vehicle: Vehicle): Efficiency[] {
 }
 
 export function odometer(vehicle: Vehicle, entries: Entry[]) {
-  const latest = timeline(entries, vehicle.id).at(-1);
-  return latest ? latest.odometer : vehicle.odometer;
+  const records = timeline(entries, vehicle.id);
+  const latest = records.at(-1)?.odometer ?? vehicle.odometer;
+  // Only a correction may take the reading below the one the vehicle was added with.
+  return records.some((entry) => entry.corrected) ? latest : Math.max(latest, vehicle.odometer);
 }
 
 export function dueStatus(schedule: Schedule, current: number, now = today()) {

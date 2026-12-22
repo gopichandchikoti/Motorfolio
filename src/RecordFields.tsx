@@ -9,7 +9,7 @@ export function VehicleFields({ item, attach }: { item?: Vehicle; attach: (file:
         <input autoFocus name="name" defaultValue={item?.name} placeholder="My daily driver" required maxLength={100} />
       </Field>
       <Field label="Year">
-        <input name="year" type="number" min="1886" max="2100" defaultValue={item?.year ?? 2026} required />
+        <input name="year" type="number" min="1886" max="2100" defaultValue={item?.year ?? new Date().getFullYear()} required />
       </Field>
       <Field label="Make">
         <input name="make" defaultValue={item?.make} placeholder="Honda" required maxLength={100} />
@@ -135,7 +135,7 @@ export function EntryFields({
               name="quantity"
               type="number"
               min="0.001"
-              step="0.001"
+              step="any"
               defaultValue={item ? item.liters / (state.settings.volume === 'gal' ? 3.785411784 : 1) : undefined}
               required
             />
