@@ -49,8 +49,8 @@ describe('Motorfolio user journeys (DOM, not a real browser)', () => {
     await screen.findByRole('textbox', { name: 'Search activity' });
     await user.selectOptions(screen.getByLabelText('Filter vehicle'), 'demo-weekender');
     await user.selectOptions(screen.getByLabelText('Filter type'), 'expense');
-    fireEvent.change(screen.getByLabelText('From date'), { target: { value: '2026-01-01' } });
-    fireEvent.change(screen.getByLabelText('To date'), { target: { value: '2026-12-31' } });
+    fireEvent.change(screen.getByLabelText('From date'), { target: { value: '2020-01-01' } });
+    fireEvent.change(screen.getByLabelText('To date'), { target: { value: '2099-12-31' } });
     await user.selectOptions(screen.getByLabelText('Filter vehicle'), 'all');
     await user.selectOptions(screen.getByLabelText('Filter type'), 'all');
     await user.click(screen.getByRole('button', { name: 'Log activity' }));

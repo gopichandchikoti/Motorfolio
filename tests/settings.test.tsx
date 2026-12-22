@@ -119,6 +119,21 @@ describe('settings, permissions and reviewable imports', () => {
       }),
     );
   });
+  it('still notifies on the due day when a reminder is added inside its lead time', async () => {
+    device.native = true;
+    const soon = new Date();
+    soon.setDate(soon.getDate() + 3);
+    const dueDate = soon.toLocaleDateString('en-CA');
+    const [schedule] = demoState().schedules;
+    await syncNotifications({
+      ...demoState(),
+      settings: { ...initialState.settings, notifications: true },
+      schedules: [{ ...schedule, dueDate, leadDays: 7 }],
+    });
+    const [{ notifications }] = device.schedule.mock.calls[0];
+    expect(notifications).toHaveLength(1);
+    expect(notifications[0].schedule.at).toEqual(new Date(`${dueDate}T09:00:00`));
+  });
   it('handles native notification permission, scheduling, cancellation and denial', async () => {
     device.native = true;
     const user = userEvent.setup();

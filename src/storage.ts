@@ -1,4 +1,5 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import { ZodError } from 'zod';
 
 interface Snapshot {
   revision: number;
@@ -127,5 +128,6 @@ export function readForm(element: HTMLFormElement): FormData {
 }
 
 export function errorText(error: unknown) {
+  if (error instanceof ZodError) return error.issues[0]?.message ?? 'Check the values and try again.';
   return error instanceof Error ? error.message : 'Something went wrong. Please try again.';
 }
