@@ -15,7 +15,7 @@ import { convertVehicleUnits } from '../src/units';
 import { decryptBackup, encryptBackup } from '../src/transfer';
 
 describe('odometer correction boundaries and distance preferences', () => {
-  const state = demoState();
+  const state = demoState('2026-11-01');
   const vehicle = state.vehicles[0];
   const entry = (values: Partial<Entry>): Entry => ({ ...state.entries[0], ...values });
   it('resets MPG after non-fuel corrections and accepts the new odometer range', () => {
