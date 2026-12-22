@@ -612,7 +612,7 @@ For web rollback, restore a compatible build and restart its owned server. Servi
 | Storage | Snapshot attachments suit personal logs, not large libraries. Per-file cap 3 MB; backup and restore cap 400 MB. Verify backup size/restore before deleting originals. |
 | Deletion | Shared/downloaded files and OS cache copies are not secure-erased by deleting records. |
 | Platforms/release | React/Capacitor differs from suggested React Native. No iOS/Play Store delivery. Release APK needs production signing. |
-| Tool security | 2026-12-21: zero production findings. One development finding remains: `plist` (high) in the Capacitor CLI, used only for iOS projects, which this app does not have. `tar` is overridden to 8.1.12 until the CLI adopts it. |
+| Tool security | 2026-12-21: zero production findings. One development finding remains: `plist` (high) in the Capacitor CLI, used only for iOS projects, which this app does not have. `tar` is overridden to 8.1.9 until the CLI adopts it. |
 | External checks | Hosted CI, SonarQube, penetration testing, complete transitive-license audit, visual-regression baselines not executed. |
 
 These limits are separate from completed implementation and local verification. A build/emulator pass does not establish physical-device or public-distribution acceptance.
